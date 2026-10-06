@@ -128,28 +128,33 @@ function Detail({ item, rank, title, sub1, sub2, compareTo, mgScores }) {
   const { scores, vals } = item;
   const mgS = mgScores || null;
   return (
-    <div style={{display:"flex",flexDirection:"column",gap:1}}>
-      <div style={{background:C.raised,border:`1px solid ${C.border}`,borderRadius:8,padding:"13px 14px",marginBottom:8}}>
-        <div style={{fontSize:9,fontWeight:700,color:C.textLow,letterSpacing:".14em",marginBottom:5}}>{title}</div>
-        <div style={{fontSize:14,fontWeight:800,color:C.textHi,lineHeight:1.25,marginBottom:sub1?3:0}}>{item.name||item.type}</div>
-        {sub1 && <div style={{fontSize:10,color:C.textMid,marginBottom:1}}>{sub1}</div>}
-        {sub2 && <div style={{fontSize:10,color:C.textMid}}>{sub2}</div>}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",margin:"10px 0 7px"}}>
+    <div style={{display:"flex",flexDirection:"column",gap:0}}>
+      {/* ── Header card ── */}
+      <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 14px",marginBottom:10}}>
+        <div style={{fontSize:10,fontWeight:600,color:C.textLow,letterSpacing:".1em",marginBottom:4}}>{title}</div>
+        <div style={{fontSize:16,fontWeight:700,color:C.textHi,lineHeight:1.2,marginBottom:sub1?2:0}}>{item.name||item.type}</div>
+        {sub1 && <div style={{fontSize:11,color:C.textMid,marginBottom:1}}>{sub1}</div>}
+        {sub2 && <div style={{fontSize:11,color:C.textMid}}>{sub2}</div>}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",margin:"10px 0 8px"}}>
           <div>
-            <div style={{fontSize:9,color:C.textLow,fontWeight:600,letterSpacing:".08em"}}>RANK</div>
-            <div style={{fontSize:26,fontWeight:900,color:C.textHi,lineHeight:1}}>#{rank}</div>
+            <div style={{fontSize:10,color:C.textLow,fontWeight:600,letterSpacing:".06em",marginBottom:2}}>Rank</div>
+            <div style={{fontSize:28,fontWeight:700,color:C.textHi,lineHeight:1}}>#{rank}</div>
           </div>
           <div style={{textAlign:"right"}}>
-            <div style={{fontSize:9,color:C.textLow,fontWeight:600,letterSpacing:".08em"}}>TOTAL PTS</div>
-            <div style={{fontSize:26,fontWeight:900,color:ptsColor(scores.total),lineHeight:1}}>{scores.total.toFixed(1)}</div>
-            <div style={{fontSize:9,color:C.textMid}}>{((scores.total/MAX_PTS)*100).toFixed(1)}% of 150</div>
+            <div style={{fontSize:10,color:C.textLow,fontWeight:600,letterSpacing:".06em",marginBottom:2}}>Total pts</div>
+            <div style={{fontSize:28,fontWeight:700,color:ptsColor(scores.total),lineHeight:1}}>{scores.total.toFixed(1)}</div>
+            <div style={{fontSize:10,color:C.textMid,marginTop:2}}>{((scores.total/MAX_PTS)*100).toFixed(1)}% of 150</div>
           </div>
         </div>
-        <TBar total={scores.total} h={6}/>
+        <TBar total={scores.total} h={5}/>
       </div>
-      <div style={{fontSize:9,fontWeight:700,color:C.textLow,letterSpacing:".12em",padding:"2px 2px 5px"}}>
-        METRICS{compareTo?" — vs MG":""}
+
+      {/* ── Metrics label ── */}
+      <div style={{fontSize:10,fontWeight:600,color:C.textLow,letterSpacing:".1em",padding:"0 2px 8px"}}>
+        Metrics{compareTo?" — vs MG":""}
       </div>
+
+      {/* ── Metric rows ── */}
       {METRICS.map(m => {
         const v      = scores[m.key];
         const pct    = scores[m.key+"_pct"];
@@ -160,30 +165,42 @@ function Detail({ item, rank, title, sub1, sub2, compareTo, mgScores }) {
         const rawStr = raw==null ? "—" : (raw*100).toFixed(1)+"%";
         const ahead  = mgV!=null && v!=null && v>mgV;
         return (
-          <div key={m.key} style={{background:C.surface,border:`1px solid ${capped?C.warn+"44":C.border}`,borderRadius:7,padding:"9px 11px",marginBottom:4}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:5}}>
-              <div>
-                <div style={{fontSize:11,fontWeight:700,color:C.textHi}}>{m.label}</div>
-                <div style={{display:"flex",gap:5,marginTop:3,alignItems:"center",flexWrap:"wrap"}}>
-                  <span style={{fontSize:10,fontWeight:800,padding:"1px 5px",borderRadius:3,background:col+"22",color:col}}>{pct!=null?`${pct}%`:"—"}</span>
-                  <span style={{fontSize:10,fontWeight:700,color:col}}>{rawStr}</span>
-                  <span style={{fontSize:9,color:C.textLow}}>tgt {TARGETS[m.key]} · {m.weight}w · cap {m.max}</span>
-                  {capped&&<span style={{fontSize:9,fontWeight:800,color:C.warn}}>⚡</span>}
-                </div>
-              </div>
+          <div key={m.key} style={{
+            background: C.surface,
+            border:`1px solid ${C.border}`,
+            borderLeft:`3px solid ${col}`,
+            borderRadius:8,
+            padding:"10px 12px",
+            marginBottom:6,
+          }}>
+            {/* metric name + pts */}
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+              <span style={{fontSize:12,fontWeight:600,color:C.textHi}}>{m.label}</span>
               <div style={{textAlign:"right"}}>
-                <div style={{fontSize:16,fontWeight:900,color:capped?C.warn:v!=null?C.textHi:C.textLow,lineHeight:1}}>{v!=null?v.toFixed(1):"—"}</div>
-                <div style={{fontSize:9,color:C.textLow}}>/ {m.max}</div>
+                <span style={{fontSize:15,fontWeight:700,color:capped?C.warn:v!=null?C.textHi:C.textLow}}>{v!=null?v.toFixed(1):"—"}</span>
+                <span style={{fontSize:10,color:C.textLow}}> / {m.max}</span>
               </div>
             </div>
-            <PBar value={v} max={m.max} capped={capped} h={5}/>
+            {/* pct badge + raw + target */}
+            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:7}}>
+              <span style={{fontSize:11,fontWeight:600,padding:"2px 7px",borderRadius:12,background:col+"18",color:col}}>
+                {pct!=null?`${pct}%`:"—"}{capped?"  ⚡":""}
+              </span>
+              <span style={{fontSize:11,color:C.textMid}}>{rawStr}</span>
+              <span style={{fontSize:10,color:C.textLow,marginLeft:"auto"}}>tgt {(TARGETS[m.key]*100).toFixed(0)}% · {m.weight}w</span>
+            </div>
+            {/* this entity bar */}
+            <PBar value={v} max={m.max} capped={capped} h={4}/>
+            {/* MG comparison bar */}
             {compareTo&&mgV!=null&&(
-              <div style={{display:"flex",alignItems:"center",gap:6,marginTop:3}}>
-                <span style={{fontSize:8,color:C.textLow,width:18,flexShrink:0}}>MG</span>
-                <div style={{flex:1,height:3,background:C.barBg,borderRadius:2,overflow:"hidden"}}>
-                  <div style={{height:"100%",width:`${Math.min((mgV/m.max)*100,100)}%`,background:C.gold+"88",borderRadius:2}}/>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginTop:5}}>
+                <span style={{fontSize:10,color:C.textLow,width:22,flexShrink:0}}>MG</span>
+                <div style={{flex:1,height:4,background:C.barBg,borderRadius:2,overflow:"hidden"}}>
+                  <div style={{height:"100%",width:`${Math.min((mgV/m.max)*100,100)}%`,background:C.gold+"99",borderRadius:2}}/>
                 </div>
-                <span style={{fontSize:8,color:ahead?C.good:C.bad,fontWeight:700,flexShrink:0}}>{mgV.toFixed(1)} {ahead?"▲":"▼"}</span>
+                <span style={{fontSize:10,fontWeight:600,color:ahead?C.good:C.bad,flexShrink:0,minWidth:36,textAlign:"right"}}>
+                  {mgV.toFixed(1)} {ahead?"▲":"▼"}
+                </span>
               </div>
             )}
           </div>
