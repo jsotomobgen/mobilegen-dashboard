@@ -64,62 +64,61 @@ function TBar({ total, h=5 }) {
   );
 }
 
-// ── Compact metric strip ──────────────────────────────────────────────────────
-function MetricStrip({ scores, vals }) {
+// ── Column header for Option A table layout ───────────────────────────────────
+function ColHeader() {
   return (
-    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:"4px 6px",marginTop:7}}>
-      {METRICS.map(m => {
-        const pts    = scores[m.key];
-        const pct    = scores[m.key+"_pct"];
-        const raw    = vals?.[m.key];
-        const capped = pts!=null && pts>=m.max;
-        const col    = metricColor(pct, capped);
-        const rawStr = raw==null ? "—" : (raw*100).toFixed(0)+"%";
-        return (
-          <div key={m.key} style={{display:"flex",flexDirection:"column",gap:2}}>
-            <div style={{display:"flex",justifyContent:"space-between"}}>
-              <span style={{fontSize:9,fontWeight:700,color:C.textLow,letterSpacing:".04em"}}>{m.abbr}</span>
-              <span style={{fontSize:10,fontWeight:800,color:pts==null?C.textLow:capped?C.warn:C.textHi}}>
-                {pts==null?"—":pts.toFixed(0)}{capped?"⚡":""}
-              </span>
-            </div>
-            <div style={{fontSize:11,fontWeight:800,color:col,textAlign:"right",lineHeight:1}}>{rawStr}</div>
-            <PBar value={pts} max={m.max} capped={capped} h={3}/>
-          </div>
-        );
-      })}
+    <div style={{display:"grid",gridTemplateColumns:"28px minmax(90px,1fr) repeat(6,52px) 56px",gap:"0 4px",padding:"3px 12px 6px",alignItems:"center"}}>
+      <span/>
+      <span style={{fontSize:10,fontWeight:700,color:C.textLow,letterSpacing:".06em"}}>NAME</span>
+      {METRICS.map(m=>(
+        <span key={m.key} style={{fontSize:10,fontWeight:700,color:C.textLow,textAlign:"center"}}>{m.abbr}</span>
+      ))}
+      <span style={{fontSize:10,fontWeight:700,color:C.textLow,textAlign:"right"}}>PTS</span>
     </div>
   );
 }
 
-// ── Row card ──────────────────────────────────────────────────────────────────
+// ── Row card — Option A clean table style ─────────────────────────────────────
 function Card({ rank, label, sublabel, scores, vals, isMG, selected, onClick }) {
   const tot  = scores.total;
   const tCol = ptsColor(tot);
   return (
     <div onClick={onClick} style={{
-      background: C.surface,
+      display:"grid",
+      gridTemplateColumns:"28px minmax(90px,1fr) repeat(6,52px) 56px",
+      gap:"0 4px",
+      alignItems:"center",
+      padding:"10px 12px",
+      background: isMG ? (C===LIGHT?"#fefce8":C.surface+"22") : C.surface,
       border:`1px solid ${selected?C.accent:isMG?C.gold:C.border}`,
       borderLeft:`3px solid ${isMG?C.gold:tCol}`,
-      borderRadius:7, padding:"9px 11px", cursor:"pointer",
-      transition:"border-color .12s",
+      borderRadius:8, cursor:"pointer",
+      transition:"background .1s, border-color .12s",
       boxShadow:selected?`0 0 0 2px ${C.accent}33`:"none",
     }}>
-      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
-        <span style={{fontSize:rank<=3?15:10,fontWeight:900,flexShrink:0,color:rank<=3?["#E3B341","#8B949E","#6E7681"][rank-1]:C.textLow,width:18,textAlign:"center",lineHeight:1}}>
-          {rank<=3?["🥇","🥈","🥉"][rank-1]:rank}
-        </span>
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:12,fontWeight:700,lineHeight:1.2,color:isMG?C.gold:selected?C.accent:C.textHi,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</div>
-          {sublabel && <div style={{fontSize:9,color:C.textLow,marginTop:1,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{sublabel}</div>}
-        </div>
-        <div style={{textAlign:"right",flexShrink:0}}>
-          <div style={{fontSize:18,fontWeight:900,color:tCol,lineHeight:1}}>{tot.toFixed(1)}</div>
-          <div style={{fontSize:8,color:C.textLow,fontWeight:600}}>/ 150</div>
-        </div>
+      <span style={{fontSize:rank<=3?15:11,fontWeight:700,color:rank<=3?["#E3B341","#8B949E","#6E7681"][rank-1]:C.textLow,textAlign:"center",lineHeight:1}}>
+        {rank<=3?["🥇","🥈","🥉"][rank-1]:rank}
+      </span>
+      <div style={{minWidth:0}}>
+        <div style={{fontSize:13,fontWeight:600,color:isMG?C.gold:selected?C.accent:C.textHi,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</div>
+        {sublabel && <div style={{fontSize:10,color:C.textLow,marginTop:1,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{sublabel}</div>}
       </div>
-      <TBar total={tot} h={4}/>
-      <MetricStrip scores={scores} vals={vals}/>
+      {METRICS.map(m=>{
+        const pct    = scores[m.key+"_pct"];
+        const pts    = scores[m.key];
+        const capped = pts!=null && pts>=m.max;
+        const col    = metricColor(pct, capped);
+        const rawStr = vals&&vals[m.key]!=null?(vals[m.key]*100).toFixed(0)+"%":"—";
+        return (
+          <div key={m.key} style={{textAlign:"center"}}>
+            <span style={{fontSize:12,fontWeight:500,color:col}}>{rawStr}{capped?"⚡":""}</span>
+          </div>
+        );
+      })}
+      <div style={{textAlign:"right"}}>
+        <div style={{fontSize:14,fontWeight:600,color:tCol,lineHeight:1}}>{tot.toFixed(1)}</div>
+        <div style={{fontSize:10,color:C.textLow}}>/ 150</div>
+      </div>
     </div>
   );
 }
@@ -469,7 +468,8 @@ export default function Dashboard() {
               ))}
             </div>
           )}
-          <div style={{display:"flex",flexDirection:"column",gap:5}}>
+          <div style={{display:"flex",flexDirection:"column",gap:4}}>
+            <ColHeader/>
             {view==="company"&&COMPANIES.map((item,i)=>(
               <Card key={i} rank={i+1} label={item.type+(item.type==="Mobile Gen"?" ★":"")} sublabel={`MTD Rank #${item.mtdRank}`} scores={item.scores} vals={item.vals} isMG={item.type==="Mobile Gen"} selected={selCo===i} onClick={()=>pick(setSelCo,i)}/>
             ))}
