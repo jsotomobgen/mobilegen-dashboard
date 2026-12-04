@@ -2,10 +2,10 @@
 export const TARGETS = {
   pga:   1.00,
   vhi:   1.00,
-  perks: 0.62,   // was 0.70
-  pull:  0.165,  // was 0.17
-  vmp:   0.50,   // was 0.49
-  prem:  0.60,   // was 0.64
+  perks: 0.60,   // was 0.62
+  pull:  0.21,   // was 0.165
+  vmp:   0.49,   // was 0.50
+  prem:  0.56,   // was 0.60
 };
 export const METRICS = [
   { key:"pga",   label:"Phone Gross Adds", abbr:"PGA",   weight:40, max:60   },
